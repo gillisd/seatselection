@@ -1,0 +1,20 @@
+<%
+  booked = (status == :booked)
+  css = if booked
+    "bg-red-500/60 cursor-not-allowed"
+  else
+    "bg-gray-600 border border-gray-500 hover:bg-gray-500 cursor-pointer"
+  end
+%>
+<button
+  type="button"
+  id="seat_<%= seat.id %>"
+  class="w-7 h-7 rounded text-xs font-medium transition <%= css %>"
+  data-seat-selection-target="seat"
+  data-seat-id="<%= seat.id %>"
+  data-seat-label="<%= seat.row_label %><%= seat.number %>"
+  data-status="<%= status %>"
+  data-action="click->seat-selection#toggle"
+  <%= "disabled" if booked %>
+  title="<%= seat.row_label %><%= seat.number %>"
+><%= seat.number %></button>

@@ -1,0 +1,66 @@
+<%= turbo_stream_from @showtime %>
+
+<div class="text-center mb-6">
+  <h1 class="text-2xl font-bold"><%= @showtime.movie.title %></h1>
+  <p class="text-gray-400">
+    <%= @showtime.starts_at.strftime("%b %-d, %Y at %-I:%M %p") %> &middot; <%= @showtime.auditorium.name %>
+  </p>
+</div>
+
+<div data-controller="seat-selection" class="max-w-2xl mx-auto">
+  <%# Screen indicator %>
+  <div class="flex justify-center mb-8">
+    <div class="w-3/4 h-2 bg-gray-500 rounded-full shadow-lg shadow-gray-500/30"></div>
+  </div>
+  <p class="text-center text-gray-500 text-xs mb-6 -mt-6">SCREEN</p>
+
+  <%# Seat grid %>
+  <div class="space-y-2">
+    <% @seats_by_row.each do |row_label, seats| %>
+      <div class="flex items-center justify-center gap-1">
+        <span class="w-6 text-gray-500 text-xs text-right mr-2"><%= row_label %></span>
+        <% half = (seats.size / 2.0).ceil %>
+        <% seats.each_with_index do |seat, i| %>
+          <% if i == half %>
+            <div class="w-4"></div> <%# Aisle gap %>
+          <% end %>
+          <% status = @booked_seat_ids.include?(seat.id) ? :booked : :available %>
+          <%= render "showtimes/seat", seat: seat, status: status %>
+        <% end %>
+        <span class="w-6 text-gray-500 text-xs ml-2"><%= row_label %></span>
+      </div>
+    <% end %>
+  </div>
+
+  <%# Legend %>
+  <div class="flex justify-center gap-6 mt-8 text-sm text-gray-400">
+    <div class="flex items-center gap-2">
+      <div class="w-5 h-5 rounded bg-gray-600 border border-gray-500"></div>
+      Available
+    </div>
+    <div class="flex items-center gap-2">
+      <div class="w-5 h-5 rounded bg-blue-500"></div>
+      Selected
+    </div>
+    <div class="flex items-center gap-2">
+      <div class="w-5 h-5 rounded bg-red-500/60"></div>
+      Booked
+    </div>
+  </div>
+
+  <%# Booking form %>
+  <div class="mt-8 text-center">
+    <p class="text-gray-300 mb-4">
+      Selected: <span data-seat-selection-target="count" class="font-bold text-blue-400">0</span> seats
+    </p>
+    <%= form_with url: showtime_bookings_path(@showtime), method: :post, data: { seat_selection_target: "form" } do |f| %>
+      <input type="hidden" name="seat_ids[]" value="" data-seat-selection-target="seatIds">
+      <%= f.submit "Confirm Booking",
+          class: "bg-blue-600 hover:bg-blue-700 disabled:bg-gray-700 disabled:text-gray-500 disabled:cursor-not-allowed text-white font-semibold px-8 py-3 rounded-lg transition cursor-pointer",
+          disabled: true,
+          data: { seat_selection_target: "submit" } %>
+    <% end %>
+  </div>
+</div>
+
+<%= link_to "← Back to #{@showtime.movie.title}", movie_path(@showtime.movie), class: "inline-block mt-8 text-gray-400 hover:text-white" %>
